@@ -3,6 +3,7 @@ import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { richClass, toHtml } from './rich';
 import Share from './Share';
 import Slider from './Slider';
+import Counts from './Counts';
 import Engage from './Engage';
 import { safeUrl, youtubeId } from './links';
 import { Social } from './Contact';
@@ -18,6 +19,7 @@ function Tile({ post, wide, delay = 0 }: { post: Post; wide?: boolean; delay?: n
       <span style={{ background: post.art }} className="absolute inset-0 transition duration-700 group-hover:scale-110" />
       <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
       {wide && <span className="absolute left-4 top-4 rounded-full bg-white px-3 py-1 text-sm font-semibold text-black">{post.slug === settings.featured ? 'Featured' : 'Latest'}</span>}
+      <Counts slug={post.slug} />
       <span className="relative text-sm">{post.category}, {post.date}</span>
       <h3 className={`relative font-display font-extrabold leading-tight ${wide ? 'text-4xl md:text-6xl' : 'text-2xl'}`}>{post.title}</h3>
       {wide && <p className="relative mt-2 line-clamp-2 max-w-xl">{post.text}</p>}
