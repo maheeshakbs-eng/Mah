@@ -34,7 +34,7 @@ export function Home() {
         <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/10 to-transparent" />
         <div className="relative">
           <h1 className={h1}>Maheesha<br />Amarasinghe</h1>
-          <p className="mt-3 max-w-md text-lg">Campus days, friends, trips and the moments worth keeping.</p>
+          <p lang="si" className="mt-3 max-w-md text-lg">🎶 ගී හඬක්, කැම්පස් මතක සහ හිතට දැනෙන මොහොතවල්. මගේ කතාවේ පිටු පෙරළන්න ඔබටත් ආරාධනා!</p>
           <div className="mt-5 flex gap-3">
             <a href="#latest" className="rounded-full bg-white px-5 py-3 font-semibold text-black">Latest stories</a>
             <Link to="/about" className="rounded-full border border-white px-5 py-3 font-semibold">About me</Link>
@@ -101,14 +101,28 @@ export function Story() {
   );
 }
 
+const bio = [
+  'මම කැලණිය විශ්වවිද්‍යාලයේ මහජන සම්බන්ධතා හා මාධ්‍ය කළමනාකරණය පිළිබඳ උපාධිය හදාරන උපාධි අපේක්ෂිකාවක් වෙමි.',
+  'සංගීතය සහ ගායනය කෙරෙහි මා තුළ විශේෂ ආශාවක් පවතී. සිංහල ගීත ගායනා කිරීමටත්, මා විසින් ගායනා කරන ගීත ආවරණ (Song Covers) මගේ YouTube නාලිකාව හරහා අන් අය සමඟ බෙදාගැනීමටත් මම කැමැත්තෙමි.',
+  'සමාජ මාධ්‍ය ද මගේ නිර්මාණශීලී ගමනේ වැදගත් කොටසකි. Facebook, Instagram සහ YouTube වැනි සමාජ මාධ්‍ය වේදිකා භාවිත කරමින් මගේ අදහස් ප්‍රකාශ කිරීමටත්, රුචිකත්වයන් බෙදාගැනීමටත්, අනෙකුත් පුද්ගලයන් සමඟ සම්බන්ධතා ගොඩනඟා ගැනීමටත් මම කටයුතු කරමි.',
+  'මෙම බ්ලොග් අඩවිය හරහා මගේ සංගීතමය රුචිකත්වයන්, නිර්මාණශීලී අත්දැකීම්, පෞද්ගලික අදහස් සහ මා දිරිමත් කරන දේවල් පිළිබඳව ඔබ සමඟ බෙදාගැනීමට බලාපොරොත්තු වෙමි.',
+];
+const interests = [['🎓', 'කැලණිය විශ්වවිද්‍යාලය'], ['🎤', 'සිංහල ගීත ගායනය'], ['🎵', 'Song Covers'], ['📱', 'නිර්මාණශීලී අන්තර්ගත']];
+
 export function About() {
   useTitle('About');
   return (
-    <>
-      <h1 className={h1}>Hi, I’m Maheesha.</h1>
-      <div role="img" aria-label="Maheesha on the beach" style={{ background: 'url(/photos/beach.jpg) center 25%/cover' }} className="my-5 min-h-[70vh] rounded-3xl" />
-      <p>Sample bio: I collect campus days, friends’ birthdays and road trips, and write them down before I forget.</p>
-    </>
+    <div lang="si" className="grid gap-6 md:grid-cols-2 md:items-start">
+      <img src="/photos/smile.jpg" alt="මහීෂා අමරසිංහ" className="rise aspect-[4/5] w-full rounded-[36px] object-cover object-[center_30%] shadow-xl md:sticky md:top-4" />
+      <div className="rise space-y-4">
+        <h1 className="text-4xl font-bold md:text-5xl">ආයුබෝවන්! 🙏<br />මම මහීෂා අමරසිංහ.</h1>
+        <ul className="grid grid-cols-2 gap-2">
+          {interests.map(([icon, label]) => <li key={label} className="rounded-3xl bg-zinc-100 p-4 dark:bg-zinc-900"><span className="block text-2xl">{icon}</span>{label}</li>)}
+        </ul>
+        {bio.map((t) => <p key={t} className="text-lg">{t}</p>)}
+        <Link to="/events" className="inline-block rounded-full bg-black px-6 py-3 font-semibold text-white dark:bg-white dark:text-black">මගේ කතා බලන්න →</Link>
+      </div>
+    </div>
   );
 }
 
