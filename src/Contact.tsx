@@ -6,8 +6,18 @@ import { settings } from './site';
 const field = 'w-full rounded-2xl bg-zinc-100 p-3 dark:bg-zinc-900';
 
 export function Social() {
-  const list = [['YouTube', settings.youtube], ['Facebook', settings.facebook], ['Instagram', settings.instagram]].filter(([, u]) => safeUrl(u));
-  return <div className="flex flex-wrap gap-2">{list.map(([n, u]) => <a key={n} href={u} target="_blank" rel="noopener noreferrer" className="rounded-full border border-current px-5 py-2 font-semibold">{n} ↗</a>)}</div>;
+  const list = [['▶️', 'YouTube', 'Song covers', settings.youtube, 'from-red-600 to-red-900'], ['👥', 'Facebook', 'Updates and moments', settings.facebook, 'from-blue-600 to-blue-900'], ['📸', 'Instagram', 'Photos and stories', settings.instagram, 'from-pink-600 to-purple-800']].filter((x) => safeUrl(x[3]));
+  return (
+    <div className="grid gap-3 sm:grid-cols-3">
+      {list.map(([icon, name, about, url, tone]) => (
+        <a key={name} href={url} target="_blank" rel="noopener noreferrer" className={`rounded-3xl bg-gradient-to-br ${tone} p-4 text-white shadow-lg transition hover:-translate-y-1`}>
+          <span className="text-3xl">{icon}</span>
+          <span className="mt-2 block text-lg font-bold">{name} ↗</span>
+          <span className="text-sm">{about}</span>
+        </a>
+      ))}
+    </div>
+  );
 }
 
 export default function Contact() {
@@ -24,17 +34,25 @@ export default function Contact() {
     form.reset(); setMsg('Message sent. Thank you!');
   }
   return (
-    <div className="max-w-xl space-y-4">
-      <h1 className="font-display text-5xl font-extrabold">Say hello</h1>
+    <div className="space-y-6">
+      <header className="rise relative overflow-hidden rounded-[36px] bg-gradient-to-br from-pink-600 via-purple-700 to-indigo-900 p-8 text-center text-white">
+        <img src={settings.photo} alt="Maheesha Amarasinghe" className="mx-auto h-32 w-32 rounded-full border-4 border-white object-cover object-[center_30%] shadow-xl" />
+        <h1 lang="si" className="mt-4 text-4xl font-bold">ආයුබෝවන්! 👋</h1>
+        <p lang="si" className="mx-auto mt-2 max-w-md">ගීතයක්, අදහසක් හෝ සුබ පැතුමක් — මට කියන්න. ඔබේ පණිවිඩය කියවන්න මම ආසයි.</p>
+      </header>
+      <ul lang="si" className="grid grid-cols-3 gap-2 text-center text-sm">
+        {[['🎤', 'සංගීතය'], ['🤝', 'එක්ව වැඩ'], ['💌', 'සුබ පැතුම්']].map(([icon, label]) => <li key={label} className="rounded-3xl bg-zinc-100 p-4 dark:bg-zinc-900"><span className="block text-3xl">{icon}</span>{label}</li>)}
+      </ul>
       <Social />
-      <form onSubmit={send} className="space-y-3">
-        <input name="name" required maxLength={60} aria-label="Name" placeholder="Name" className={field} />
+      <form onSubmit={send} className="mx-auto max-w-xl space-y-3 rounded-[32px] border border-zinc-200 p-5 shadow-xl dark:border-zinc-800">
+        <h2 lang="si" className="text-2xl font-bold">✉️ පණිවිඩයක් යවන්න</h2>
+        <input name="name" required maxLength={60} aria-label="Name" placeholder="ඔබේ නම" className={field} />
         <input name="email" type="email" required maxLength={120} aria-label="Email" placeholder="Email" className={field} />
-        <textarea name="message" required maxLength={3000} rows={5} aria-label="Message" placeholder="Message" className={field} />
+        <textarea name="message" required maxLength={3000} rows={5} aria-label="Message" placeholder="ඔබේ පණිවිඩය" className={field} />
         <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
-        <button disabled={busy || !supabase} className="rounded-full bg-black px-6 py-3 font-semibold text-white disabled:opacity-50 dark:bg-white dark:text-black">Send</button>
+        <button disabled={busy || !supabase} className="w-full rounded-full bg-gradient-to-r from-pink-600 to-purple-700 py-3 font-semibold text-white disabled:opacity-50">{busy ? 'යවමින්…' : 'යවන්න 💌'}</button>
+        <p role="status">{msg}</p>
       </form>
-      <p role="status">{msg}</p>
     </div>
   );
 }
