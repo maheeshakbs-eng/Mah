@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { richClass, toHtml } from './rich';
+import Share from './Share';
+import Slider from './Slider';
 import Engage from './Engage';
 import { safeUrl, youtubeId } from './links';
 import { Social } from './Contact';
@@ -33,8 +35,7 @@ export function Home() {
   return (
     <>
       <section className="rise relative flex min-h-[82vh] items-end overflow-hidden rounded-[36px] p-6 text-white md:p-12">
-        <div className="zoom absolute inset-0" style={{ background: `url(${JSON.stringify(settings.photo)}) center 28%/cover` }} />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/10 to-transparent" />
+        <Slider />
         <div className="relative">
           <h1 className={h1}>Maheesha<br />Amarasinghe</h1>
           <p lang="si" className="mt-3 max-w-md text-lg">🎶 ගී හඬක්, කැම්පස් මතක සහ හිතට දැනෙන මොහොතවල්. මගේ කතාවේ පිටු පෙරළන්න ඔබටත් ආරාධනා!</p>
@@ -88,6 +89,8 @@ export function Story() {
   const post = posts.find((p) => p.slug === slug);
   useTitle(post?.title ?? 'Story not found');
   if (!post) return <NotFound />;
+  // Same category first, then the newest of the rest.
+  const related = [...posts.filter((x) => x.slug !== post.slug)].sort((a, b) => Number(b.category === post.category) - Number(a.category === post.category)).slice(0, 3);
   const extra = post as Post & { html?: string; youtube?: string; images?: string[]; links?: string[][] };
   return (
     <article className="mx-auto max-w-2xl">
@@ -98,7 +101,14 @@ export function Story() {
       {youtubeId(extra.youtube ?? '') && <iframe title="YouTube video" allowFullScreen className="mt-5 aspect-video w-full rounded-3xl" src={`https://www.youtube-nocookie.com/embed/${youtubeId(extra.youtube!)}`} />}
       {extra.images?.map((src) => <img key={src} src={src} alt={post.title} loading="lazy" className="mt-3 w-full rounded-3xl" />)}
       <p className="mt-5 flex flex-wrap gap-4">{extra.links?.filter(([, u]) => u && safeUrl(u)).map(([name, u]) => <a key={name + u} href={u} target="_blank" rel="noopener noreferrer" className="underline">{name} ↗</a>)}</p>
-      <Engage slug={post.slug} />
+      <Share key={`share-${post.slug}`} title={post.title} />
+      <Engage key={post.slug} slug={post.slug} />
+      {related.length > 0 && (
+        <>
+          <h2 className="mb-3 mt-10 font-display text-2xl font-extrabold">More stories</h2>
+          <div className="grid gap-3">{related.map((p) => <Tile key={p.slug} post={p} />)}</div>
+        </>
+      )}
       <Link to="/events" className="mt-6 inline-block underline">All events</Link>
     </article>
   );
