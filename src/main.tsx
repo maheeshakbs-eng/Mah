@@ -3,9 +3,11 @@ import ReactDOM from 'react-dom/client';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import Layout from './Layout';
 import { Home, Events, Story, About, Contact, NotFound } from './pages';
+import Admin from './Admin';
+import { loadPosts } from './db';
 import './index.css';
 
-ReactDOM.createRoot(document.getElementById('root')!).render(
+const render = () => ReactDOM.createRoot(document.getElementById('root')!).render(
   <React.StrictMode>
     <BrowserRouter>
       <Routes>
@@ -14,6 +16,7 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
           <Route path="events" element={<Events />} />
           <Route path="story/:slug" element={<Story />} />
           <Route path="about" element={<About />} />
+          <Route path="admin" element={<Admin />} />
           <Route path="contact" element={<Contact />} />
           <Route path="*" element={<NotFound />} />
         </Route>
@@ -21,3 +24,5 @@ ReactDOM.createRoot(document.getElementById('root')!).render(
     </BrowserRouter>
   </React.StrictMode>
 );
+
+loadPosts().catch(console.error).finally(render);

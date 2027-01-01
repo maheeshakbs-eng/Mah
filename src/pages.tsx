@@ -1,5 +1,6 @@
 import { useEffect } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { safeUrl, youtubeId } from './links';
 import { art, categories, posts, Post } from './site';
 
 const useTitle = (t: string) => useEffect(() => { document.title = `${t} | Mahesha Amarasinghe`; }, [t]);
@@ -57,12 +58,16 @@ export function Story() {
   const post = posts.find((p) => p.slug === slug);
   useTitle(post?.title ?? 'Story not found');
   if (!post) return <NotFound />;
+  const extra = post as Post & { youtube?: string; images?: string[]; links?: string[][] };
   return (
     <article className="mx-auto max-w-2xl">
       <div style={{ background: post.art }} className="min-h-[320px] rounded-3xl" />
       <h1 className="mt-6 font-display text-4xl font-extrabold">{post.title}</h1>
       <p className="my-3">{post.place}, {post.date}</p>
-      <p className="text-lg">{post.text}</p>
+      <p className="whitespace-pre-line text-lg">{post.text}</p>
+      {youtubeId(extra.youtube ?? '') && <iframe title="YouTube video" allowFullScreen className="mt-5 aspect-video w-full rounded-3xl" src={`https://www.youtube-nocookie.com/embed/${youtubeId(extra.youtube!)}`} />}
+      {extra.images?.map((src) => <img key={src} src={src} alt={post.title} loading="lazy" className="mt-3 w-full rounded-3xl" />)}
+      <p className="mt-5 flex flex-wrap gap-4">{extra.links?.filter(([, u]) => u && safeUrl(u)).map(([name, u]) => <a key={name + u} href={u} target="_blank" rel="noopener noreferrer" className="underline">{name} ↗</a>)}</p>
       <Link to="/events" className="mt-6 inline-block underline">All events</Link>
     </article>
   );
