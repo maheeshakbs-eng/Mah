@@ -14,7 +14,7 @@ export default function Layout() {
   return (
     <div className="mx-auto max-w-6xl px-4 pb-28 pt-4">
       <header className="mb-4 flex items-center justify-between font-semibold">
-        <span>Mahesha Amarasinghe</span>
+        <span>Maheesha Amarasinghe</span>
         <button onClick={toggle} className="rounded-full bg-zinc-100 px-4 py-2 dark:bg-zinc-900">{dark ? 'Light' : 'Dark'}</button>
       </header>
       <main><Outlet /></main>
