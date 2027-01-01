@@ -11,6 +11,8 @@ const btn = 'rounded-full bg-black px-5 py-2.5 font-semibold text-white disabled
 const ghost = 'rounded-full border border-current px-4 py-2 disabled:opacity-50';
 const danger = 'rounded-full bg-red-600 px-4 py-2 font-semibold text-white disabled:opacity-50';
 const linkFields = [['youtube_url', 'YouTube'], ['facebook_url', 'Facebook'], ['instagram_url', 'Instagram'], ['tiktok_url', 'TikTok']] as const;
+const tabs = [['overview', '📊', 'Overview'], ['posts', '📝', 'Posts'], ['categories', '🗂️', 'Categories'], ['comments', '💬', 'Comments']] as const;
+type Tab = (typeof tabs)[number][0];
 const types = ['image/jpeg', 'image/png', 'image/webp'];
 const valid = (f: File) => types.includes(f.type) && f.size <= 5 * 1024 * 1024;
 const storagePaths = (urls: (string | null)[]) => urls.map((u) => u?.split('/storage/v1/object/public/photos/')[1]).filter((x): x is string => !!x);
@@ -39,6 +41,7 @@ export default function Admin() {
   const [more, setMore] = useState<File[]>([]);
   const [ask, setAsk] = useState<Ask | null>(null);
   const [search, setSearch] = useState('');
+  const [tab, setTab] = useState<Tab>('overview');
 
   async function load() {
     const ok = (await supabase!.rpc('is_admin')).data === true;
@@ -166,7 +169,8 @@ export default function Admin() {
   return (
     <div className="mx-auto max-w-2xl space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="font-display text-3xl font-extrabold">Dashboard</h1>
+        <h1 className="font-display text-3xl font-extrabold">{edit ? (edit.id ? 'Edit post' : 'New post') : tabs.find(([k]) => k === tab)![2]}</h1>
+        <a href="/" className="ml-auto mr-2 underline">View site</a>
         <button className={ghost} onClick={async () => { await supabase!.auth.signOut(); setAdmin(false); setEdit(null); }}>Sign out</button>
       </div>
       {msg && <p role="status" className={card}>{msg}</p>}
@@ -209,9 +213,19 @@ export default function Admin() {
         </form>
       ) : (
         <>
+          {tab === 'overview' && (
+            <>
           <div className="grid grid-cols-3 gap-2 text-center">
             {[['Posts', list.length], ['Published', live], ['Drafts', list.length - live]].map(([k, v]) => <div key={k} className={card}><b className="block text-2xl">{v}</b>{k}</div>)}
           </div>
+              <button className={`${btn} w-full`} onClick={() => { setTab('posts'); open({}); }}>+ New post</button>
+              <Analytics />
+            </>
+          )}
+          {tab === 'categories' && <Categories cats={cats} onChange={load} />}
+          {tab === 'comments' && <Comments />}
+          {tab === 'posts' && (
+            <>
           <button className={`${btn} w-full`} onClick={() => open({})}>+ New post</button>
           <input aria-label="Search posts" placeholder="Search posts" value={search} onChange={(e) => setSearch(e.target.value)} className={field} />
           {shown.length === 0 && <p>No posts found.</p>}
@@ -229,11 +243,17 @@ export default function Admin() {
               </div>
             </article>
           ))}
-          <Analytics />
-          <Categories cats={cats} onChange={load} />
-          <Comments />
+            </>
+          )}
         </>
       )}
+      <nav aria-label="Admin menu" className="fixed inset-x-3 bottom-3 z-40 mx-auto grid max-w-md grid-cols-4 gap-1 rounded-3xl bg-zinc-100 p-1.5 shadow-xl dark:bg-zinc-900">
+        {tabs.map(([k, icon, label]) => (
+          <button key={k} aria-current={tab === k ? 'page' : undefined} onClick={() => { setTab(k); open(null); window.scrollTo(0, 0); }} className="rounded-2xl py-2 text-xs font-semibold aria-[current=page]:bg-black aria-[current=page]:text-white dark:aria-[current=page]:bg-white dark:aria-[current=page]:text-black">
+            <span className="block text-xl">{icon}</span>{label}
+          </button>
+        ))}
+      </nav>
       {ask && (
         <div role="dialog" aria-modal="true" aria-label={ask.title} className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-4">
           <div className="max-h-[85vh] w-full max-w-sm space-y-3 overflow-y-auto rounded-3xl bg-white p-5 dark:bg-zinc-900">
