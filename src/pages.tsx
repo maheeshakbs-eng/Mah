@@ -1,9 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
+import Engage from './Engage';
 import { safeUrl, youtubeId } from './links';
 import { art, categories, posts, Post } from './site';
 
-const useTitle = (t: string) => useEffect(() => { document.title = `${t} | Mahesha Amarasinghe`; }, [t]);
+const useTitle = (t: string) => useEffect(() => { document.title = `${t} | Maheesha Amarasinghe`; }, [t]);
 const h1 = 'font-display text-5xl font-extrabold leading-none tracking-tight md:text-8xl';
 const grid = 'grid gap-3 sm:grid-cols-2 lg:grid-cols-3';
 
@@ -32,7 +33,7 @@ export function Home() {
         <div className="zoom absolute inset-0" style={{ background: 'url(/photos/smile.jpg) center 28%/cover' }} />
         <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/10 to-transparent" />
         <div className="relative">
-          <h1 className={h1}>Mahesha<br />Amarasinghe</h1>
+          <h1 className={h1}>Maheesha<br />Amarasinghe</h1>
           <p className="mt-3 max-w-md text-lg">Campus days, friends, trips and the moments worth keeping.</p>
           <div className="mt-5 flex gap-3">
             <a href="#latest" className="rounded-full bg-white px-5 py-3 font-semibold text-black">Latest stories</a>
@@ -94,6 +95,7 @@ export function Story() {
       {youtubeId(extra.youtube ?? '') && <iframe title="YouTube video" allowFullScreen className="mt-5 aspect-video w-full rounded-3xl" src={`https://www.youtube-nocookie.com/embed/${youtubeId(extra.youtube!)}`} />}
       {extra.images?.map((src) => <img key={src} src={src} alt={post.title} loading="lazy" className="mt-3 w-full rounded-3xl" />)}
       <p className="mt-5 flex flex-wrap gap-4">{extra.links?.filter(([, u]) => u && safeUrl(u)).map(([name, u]) => <a key={name + u} href={u} target="_blank" rel="noopener noreferrer" className="underline">{name} ↗</a>)}</p>
+      <Engage slug={post.slug} />
       <Link to="/events" className="mt-6 inline-block underline">All events</Link>
     </article>
   );
@@ -103,8 +105,8 @@ export function About() {
   useTitle('About');
   return (
     <>
-      <h1 className={h1}>Hi, I’m Mahesha.</h1>
-      <div role="img" aria-label="Mahesha on the beach" style={{ background: 'url(/photos/beach.jpg) center 25%/cover' }} className="my-5 min-h-[70vh] rounded-3xl" />
+      <h1 className={h1}>Hi, I’m Maheesha.</h1>
+      <div role="img" aria-label="Maheesha on the beach" style={{ background: 'url(/photos/beach.jpg) center 25%/cover' }} className="my-5 min-h-[70vh] rounded-3xl" />
       <p>Sample bio: I collect campus days, friends’ birthdays and road trips, and write them down before I forget.</p>
     </>
   );
