@@ -18,11 +18,13 @@ export default function Layout() {
         <button onClick={toggle} className="rounded-full bg-zinc-100 px-4 py-2 dark:bg-zinc-900">{dark ? 'Light' : 'Dark'}</button>
       </header>
       <main><Outlet /></main>
+      {!pathname.startsWith('/admin') && (
       <nav className="fixed bottom-4 left-1/2 flex -translate-x-1/2 gap-1 rounded-full bg-zinc-100 p-1.5 shadow-xl dark:bg-zinc-900">
         {pages.map(([to, label]) => (
           <NavLink key={to} to={to} end={to === '/'} className={({ isActive }) => `rounded-full px-3.5 py-2 ${isActive ? 'bg-black text-white dark:bg-white dark:text-black' : ''}`}>{label}</NavLink>
         ))}
       </nav>
+      )}
     </div>
   );
 }
