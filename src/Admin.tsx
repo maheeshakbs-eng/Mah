@@ -2,6 +2,10 @@ import { FormEvent, ReactNode, useEffect, useState } from 'react';
 import { supabase } from './db';
 import Analytics from './Analytics';
 import Categories from './Categories';
+import Messages from './Messages';
+import Settings from './Settings';
+import DropZone from './DropZone';
+import RichText from './RichText';
 import Comments from './Comments';
 import { safeUrl } from './links';
 
@@ -11,7 +15,7 @@ const btn = 'rounded-full bg-black px-5 py-2.5 font-semibold text-white disabled
 const ghost = 'rounded-full border border-current px-4 py-2 disabled:opacity-50';
 const danger = 'rounded-full bg-red-600 px-4 py-2 font-semibold text-white disabled:opacity-50';
 const linkFields = [['youtube_url', 'YouTube'], ['facebook_url', 'Facebook'], ['instagram_url', 'Instagram'], ['tiktok_url', 'TikTok']] as const;
-const tabs = [['overview', '📊', 'Overview'], ['posts', '📝', 'Posts'], ['categories', '🗂️', 'Categories'], ['comments', '💬', 'Comments']] as const;
+const tabs = [['overview', '📊', 'Overview'], ['posts', '📝', 'Posts'], ['categories', '🗂️', 'Categories'], ['comments', '💬', 'Comments'], ['messages', '✉️', 'Inbox'], ['profile', '👤', 'Profile']] as const;
 type Tab = (typeof tabs)[number][0];
 const types = ['image/jpeg', 'image/png', 'image/webp'];
 const valid = (f: File) => types.includes(f.type) && f.size <= 5 * 1024 * 1024;
@@ -167,7 +171,7 @@ export default function Admin() {
   const live = list.filter((p) => p.published).length;
 
   return (
-    <div className="mx-auto max-w-2xl space-y-4">
+    <div className="mx-auto max-w-2xl space-y-4 pb-16">
       <div className="flex items-center justify-between">
         <h1 className="font-display text-3xl font-extrabold">{edit ? (edit.id ? 'Edit post' : 'New post') : tabs.find(([k]) => k === tab)![2]}</h1>
         <a href="/" className="ml-auto mr-2 underline">View site</a>
@@ -180,7 +184,7 @@ export default function Admin() {
           <section className={`${card} space-y-3`}>
             <Field label="Title"><input name="title" required maxLength={150} defaultValue={edit.title} className={field} /></Field>
             <Field label="Short description"><input name="summary" defaultValue={edit.summary ?? ''} className={field} /></Field>
-            <Field label="Story"><textarea name="content" rows={8} defaultValue={edit.content} className={field} /></Field>
+            <div className="text-sm font-semibold">Story<RichText name="content" initial={edit.content ?? ''} /></div>
             <Field label="Location"><input name="location" defaultValue={edit.location ?? ''} className={field} /></Field>
             <Field label="Category">
               <select name="category_id" defaultValue={edit.category_id ?? ''} className={field}>
@@ -190,9 +194,9 @@ export default function Admin() {
             </Field>
           </section>
           <section className={`${card} space-y-3`}>
-            <Field label="Cover photo"><input type="file" accept={types.join()} className={field} onChange={(e) => setCover(Array.from(e.target.files ?? []))} /></Field>
+            <DropZone label="Cover photo" files={cover} onFiles={setCover} />
             {(cover[0] || edit.cover_url) && <img src={cover[0] ? URL.createObjectURL(cover[0]) : edit.cover_url} alt="Cover preview" className="max-h-64 w-full rounded-2xl object-cover" />}
-            <Field label="More photos"><input type="file" multiple accept={types.join()} className={field} onChange={(e) => setMore(Array.from(e.target.files ?? []))} /></Field>
+            <DropZone label="More photos" multiple files={more} onFiles={setMore} />
             <div className="grid grid-cols-3 gap-2">
               {edit.post_images?.map((i: any) => (
                 <div key={i.id}>
@@ -224,6 +228,8 @@ export default function Admin() {
           )}
           {tab === 'categories' && <Categories cats={cats} onChange={load} />}
           {tab === 'comments' && <Comments />}
+          {tab === 'messages' && <Messages />}
+          {tab === 'profile' && <Settings posts={list} />}
           {tab === 'posts' && (
             <>
           <button className={`${btn} w-full`} onClick={() => open({})}>+ New post</button>
@@ -247,7 +253,7 @@ export default function Admin() {
           )}
         </>
       )}
-      <nav aria-label="Admin menu" className="fixed inset-x-3 bottom-3 z-40 mx-auto grid max-w-md grid-cols-4 gap-1 rounded-3xl bg-zinc-100 p-1.5 shadow-xl dark:bg-zinc-900">
+      <nav aria-label="Admin menu" className="fixed inset-x-3 bottom-3 z-40 mx-auto grid max-w-md grid-cols-3 gap-1 rounded-3xl bg-zinc-100 p-1.5 shadow-xl dark:bg-zinc-900">
         {tabs.map(([k, icon, label]) => (
           <button key={k} aria-current={tab === k ? 'page' : undefined} onClick={() => { setTab(k); open(null); window.scrollTo(0, 0); }} className="rounded-2xl py-2 text-xs font-semibold aria-[current=page]:bg-black aria-[current=page]:text-white dark:aria-[current=page]:bg-white dark:aria-[current=page]:text-black">
             <span className="block text-xl">{icon}</span>{label}
