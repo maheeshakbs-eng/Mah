@@ -61,7 +61,7 @@ export default function Engage({ slug }: { slug: string }) {
         ))}
       </div>
       <h2 className="font-display text-2xl font-extrabold">Comments ({stats?.comments.length ?? 0})</h2>
-      {stats?.comments.map((c: any) => <div key={c.id} className="rounded-2xl bg-zinc-100 p-3 dark:bg-zinc-900"><b>{c.name}</b><p className="whitespace-pre-line break-words">{c.body}</p></div>)}
+      {stats?.comments.map((c: any) => <div key={c.id} className="rounded-2xl bg-zinc-100 p-3 dark:bg-zinc-900"><b>{c.name}</b><p className="whitespace-pre-line break-words">{c.body}</p>{c.reply && <p className="ml-4 mt-2 border-l-2 border-current pl-3"><b>Maheesha:</b> {c.reply}</p>}</div>)}
       <form onSubmit={comment} className="space-y-3">
         <input name="name" required maxLength={40} defaultValue={savedName()} placeholder="Your name" aria-label="Your name" className={field} />
         <textarea name="body" required maxLength={1000} rows={3} placeholder="Write a comment" aria-label="Comment" className={field} />
