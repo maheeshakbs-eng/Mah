@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { safeUrl, youtubeId } from './links';
 import { art, categories, posts, Post } from './site';
@@ -7,25 +7,51 @@ const useTitle = (t: string) => useEffect(() => { document.title = `${t} | Mahes
 const h1 = 'font-display text-5xl font-extrabold leading-none tracking-tight md:text-8xl';
 const grid = 'grid gap-3 sm:grid-cols-2 lg:grid-cols-3';
 
-function Tile({ post }: { post: Post }) {
+function Tile({ post, wide, delay = 0 }: { post: Post; wide?: boolean; delay?: number }) {
   return (
-    <Link to={`/story/${post.slug}`} style={{ background: post.art }} className={`flex flex-col justify-end rounded-3xl p-5 text-white min-h-[250px] [text-shadow:0_1px_10px_#000c]`}>
-      <span>{post.category}, {post.date}</span>
-      <h2 className={`font-display font-extrabold leading-tight text-2xl`}>{post.title}</h2>
+    <Link to={`/story/${post.slug}`} style={{ animationDelay: `${delay}ms` }} className={`rise group relative flex flex-col justify-end overflow-hidden rounded-[28px] p-5 text-white shadow-lg ${wide ? 'min-h-[420px] sm:col-span-2 lg:col-span-3' : 'min-h-[300px]'}`}>
+      <span style={{ background: post.art }} className="absolute inset-0 transition duration-700 group-hover:scale-110" />
+      <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
+      {wide && <span className="absolute left-4 top-4 rounded-full bg-white px-3 py-1 text-sm font-semibold text-black">Latest</span>}
+      <span className="relative text-sm">{post.category}, {post.date}</span>
+      <h3 className={`relative font-display font-extrabold leading-tight ${wide ? 'text-4xl md:text-6xl' : 'text-2xl'}`}>{post.title}</h3>
+      {wide && <p className="relative mt-2 line-clamp-2 max-w-xl">{post.text}</p>}
+      <span className="relative mt-3 text-sm font-semibold">Read story →</span>
     </Link>
   );
 }
 
 export function Home() {
   useTitle('Home');
+  const [count, setCount] = useState(10);
+  const [latest, ...rest] = posts;
+  const shown = rest.slice(0, count - 1);
   return (
     <>
-      <div style={{ background: `linear-gradient(transparent 60%,#000b),${art[0]}` }} className="flex min-h-[68vh] items-end rounded-[32px] p-5 text-white">
-        <h1 className={h1}>Mahesha Amarasinghe</h1>
+      <section className="rise relative flex min-h-[82vh] items-end overflow-hidden rounded-[36px] p-6 text-white md:p-12">
+        <div className="zoom absolute inset-0" style={{ background: 'url(/photos/smile.jpg) center 28%/cover' }} />
+        <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/10 to-transparent" />
+        <div className="relative">
+          <h1 className={h1}>Mahesha<br />Amarasinghe</h1>
+          <p className="mt-3 max-w-md text-lg">Campus days, friends, trips and the moments worth keeping.</p>
+          <div className="mt-5 flex gap-3">
+            <a href="#latest" className="rounded-full bg-white px-5 py-3 font-semibold text-black">Latest stories</a>
+            <Link to="/about" className="rounded-full border border-white px-5 py-3 font-semibold">About me</Link>
+          </div>
+        </div>
+      </section>
+      <nav aria-label="Categories" className="my-5 flex gap-2 overflow-x-auto">
+        {categories.slice(1).map((c) => <Link key={c} to={`/events?category=${c}`} className="whitespace-nowrap rounded-full border border-current px-5 py-2.5 font-semibold">{c}</Link>)}
+      </nav>
+      <h2 id="latest" className="mb-4 mt-8 scroll-mt-4 font-display text-4xl font-extrabold">Latest stories</h2>
+      {!latest && <p>No stories have been published yet.</p>}
+      <div className={grid}>
+        {latest && <Tile post={latest} wide />}
+        {shown.map((p, i) => <Tile key={p.slug} post={p} delay={(i % 9) * 70} />)}
       </div>
-      <p className="my-4">Campus days, friends, trips and the moments worth keeping. Stories shown here are samples.</p>
-      <h2 className="mb-4 mt-10 font-display text-3xl font-extrabold">Latest stories</h2>
-      <div className={grid}>{posts.map((p) => <Tile key={p.slug} post={p} />)}</div>
+      {count < posts.length && (
+        <button onClick={() => setCount(count + 10)} className="mx-auto mt-8 block rounded-full bg-black px-8 py-3 font-semibold text-white dark:bg-white dark:text-black">Load more</button>
+      )}
     </>
   );
 }
