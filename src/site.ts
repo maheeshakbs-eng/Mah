@@ -17,3 +17,4 @@ export const posts = [
   ['beach-day', 'Beach day with the batch', 'Travel', 'Mirissa', '17 Aug 2026', 'Sunburn, king coconuts and a cricket match with rules we made up as we went.'],
 ].map(([slug, title, category, place, date, text], i) => ({ slug, title, category, place, date, text, art: art[i] }));
 export type Post = (typeof posts)[number];
+export const settings = { about: '', photo: '/photos/smile.jpg', youtube: '', facebook: '', instagram: '', featured: '' };
