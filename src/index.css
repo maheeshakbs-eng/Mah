@@ -1,3 +1,10 @@
 @tailwind base;@tailwind components;@tailwind utilities;
 body{@apply bg-white text-black font-sans antialiased dark:bg-black dark:text-white;}
 :focus-visible{outline:2px solid currentColor;outline-offset:3px;}
+
+@keyframes rise{from{opacity:0;transform:translateY(24px)}}
+@keyframes zoom{from{transform:scale(1.12)}}
+.rise{animation:rise .7s ease both}
+.zoom{animation:zoom 2.4s ease-out both}
+html{scroll-behavior:smooth}
+@media (prefers-reduced-motion:reduce){.rise,.zoom{animation:none}html{scroll-behavior:auto}}
