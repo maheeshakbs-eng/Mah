@@ -11,7 +11,7 @@ export default function Comments() {
 
   async function load() {
     const [c, v] = await Promise.all([
-      supabase!.from('comments').select('id,display_name,body,status,posts(title)').order('created_at', { ascending: false }).limit(200),
+      supabase!.from('comments').select('id,display_name,body,reply,status,posts(title)').order('created_at', { ascending: false }).limit(200),
       supabase!.from('post_views').select('*', { count: 'exact', head: true }),
     ]);
     setMsg((c.error ?? v.error)?.message ?? '');
@@ -27,6 +27,13 @@ export default function Comments() {
     if (error || !data?.length) return setMsg(error?.message ?? 'Nothing changed. Sign in again and retry.');
     await load();
     setMsg(status ? `Comment ${status} ✓` : 'Comment deleted ✓');
+  }
+
+  async function reply(id: string, current: string) {
+    const text = window.prompt('Reply as Maheesha (leave empty to remove)', current)?.trim();
+    if (text === undefined) return;
+    const { error } = await supabase!.from('comments').update({ reply: text || null, status: 'approved' }).eq('id', id);
+    if (error) setMsg(error.message); else await load();
   }
 
   const shown = list.filter((c) => c.status === filter);
@@ -48,9 +55,11 @@ export default function Comments() {
         <div key={c.id} className="rounded-3xl bg-zinc-100 p-4 dark:bg-zinc-900">
           <p className="text-sm">{c.display_name} on “{c.posts?.title}”</p>
           <p className="my-2 break-words">{c.body}</p>
+          {c.reply && <p className="mb-2 text-sm">↳ {c.reply}</p>}
           <div className="flex gap-4 font-semibold">
             {c.status !== 'approved' && <button className="text-green-600" onClick={() => act(c.id, 'approved')}>Approve</button>}
             {c.status !== 'rejected' && <button onClick={() => act(c.id, 'rejected')}>{c.status === 'approved' ? 'Hide' : 'Reject'}</button>}
+            <button onClick={() => reply(c.id, c.reply ?? '')}>Reply</button>
             <button className="text-red-600" onClick={() => act(c.id, null)}>Delete</button>
           </div>
         </div>
