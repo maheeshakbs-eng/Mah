@@ -1,5 +1,6 @@
 import { FormEvent, ReactNode, useEffect, useState } from 'react';
 import { supabase } from './db';
+import Comments from './Comments';
 import { safeUrl } from './links';
 
 const card = 'rounded-3xl bg-zinc-100 p-4 dark:bg-zinc-900';
@@ -226,6 +227,7 @@ export default function Admin() {
               </div>
             </article>
           ))}
+          <Comments />
         </>
       )}
       {ask && (
