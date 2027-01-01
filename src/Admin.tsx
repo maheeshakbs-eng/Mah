@@ -1,5 +1,7 @@
 import { FormEvent, ReactNode, useEffect, useState } from 'react';
 import { supabase } from './db';
+import Analytics from './Analytics';
+import Categories from './Categories';
 import Comments from './Comments';
 import { safeUrl } from './links';
 
@@ -227,6 +229,8 @@ export default function Admin() {
               </div>
             </article>
           ))}
+          <Analytics />
+          <Categories cats={cats} onChange={load} />
           <Comments />
         </>
       )}
