@@ -1,8 +1,10 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
+import { richClass, toHtml } from './rich';
 import Engage from './Engage';
 import { safeUrl, youtubeId } from './links';
-import { art, categories, posts, Post } from './site';
+import { Social } from './Contact';
+import { settings, art, categories, posts, Post } from './site';
 
 const useTitle = (t: string) => useEffect(() => { document.title = `${t} | Maheesha Amarasinghe`; }, [t]);
 const h1 = 'font-display text-5xl font-extrabold leading-none tracking-tight md:text-8xl';
@@ -13,7 +15,7 @@ function Tile({ post, wide, delay = 0 }: { post: Post; wide?: boolean; delay?: n
     <Link to={`/story/${post.slug}`} style={{ animationDelay: `${delay}ms` }} className={`rise group relative flex flex-col justify-end overflow-hidden rounded-[28px] p-5 text-white shadow-lg ${wide ? 'min-h-[420px] sm:col-span-2 lg:col-span-3' : 'min-h-[300px]'}`}>
       <span style={{ background: post.art }} className="absolute inset-0 transition duration-700 group-hover:scale-110" />
       <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/20 to-transparent" />
-      {wide && <span className="absolute left-4 top-4 rounded-full bg-white px-3 py-1 text-sm font-semibold text-black">Latest</span>}
+      {wide && <span className="absolute left-4 top-4 rounded-full bg-white px-3 py-1 text-sm font-semibold text-black">{post.slug === settings.featured ? 'Featured' : 'Latest'}</span>}
       <span className="relative text-sm">{post.category}, {post.date}</span>
       <h3 className={`relative font-display font-extrabold leading-tight ${wide ? 'text-4xl md:text-6xl' : 'text-2xl'}`}>{post.title}</h3>
       {wide && <p className="relative mt-2 line-clamp-2 max-w-xl">{post.text}</p>}
@@ -25,12 +27,13 @@ function Tile({ post, wide, delay = 0 }: { post: Post; wide?: boolean; delay?: n
 export function Home() {
   useTitle('Home');
   const [count, setCount] = useState(10);
-  const [latest, ...rest] = posts;
+  const latest = posts.find((x) => x.slug === settings.featured) ?? posts[0];
+  const rest = posts.filter((x) => x !== latest);
   const shown = rest.slice(0, count - 1);
   return (
     <>
       <section className="rise relative flex min-h-[82vh] items-end overflow-hidden rounded-[36px] p-6 text-white md:p-12">
-        <div className="zoom absolute inset-0" style={{ background: 'url(/photos/smile.jpg) center 28%/cover' }} />
+        <div className="zoom absolute inset-0" style={{ background: `url(${JSON.stringify(settings.photo)}) center 28%/cover` }} />
         <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/10 to-transparent" />
         <div className="relative">
           <h1 className={h1}>Maheesha<br />Amarasinghe</h1>
@@ -85,13 +88,13 @@ export function Story() {
   const post = posts.find((p) => p.slug === slug);
   useTitle(post?.title ?? 'Story not found');
   if (!post) return <NotFound />;
-  const extra = post as Post & { youtube?: string; images?: string[]; links?: string[][] };
+  const extra = post as Post & { html?: string; youtube?: string; images?: string[]; links?: string[][] };
   return (
     <article className="mx-auto max-w-2xl">
       <div style={{ background: post.art }} className="min-h-[320px] rounded-3xl" />
       <h1 className="mt-6 font-display text-4xl font-extrabold">{post.title}</h1>
       <p className="my-3">{post.place}, {post.date}</p>
-      <p className="whitespace-pre-line text-lg">{post.text}</p>
+      <div className={richClass} dangerouslySetInnerHTML={{ __html: toHtml(extra.html ?? post.text) }} />
       {youtubeId(extra.youtube ?? '') && <iframe title="YouTube video" allowFullScreen className="mt-5 aspect-video w-full rounded-3xl" src={`https://www.youtube-nocookie.com/embed/${youtubeId(extra.youtube!)}`} />}
       {extra.images?.map((src) => <img key={src} src={src} alt={post.title} loading="lazy" className="mt-3 w-full rounded-3xl" />)}
       <p className="mt-5 flex flex-wrap gap-4">{extra.links?.filter(([, u]) => u && safeUrl(u)).map(([name, u]) => <a key={name + u} href={u} target="_blank" rel="noopener noreferrer" className="underline">{name} ↗</a>)}</p>
@@ -113,31 +116,16 @@ export function About() {
   useTitle('About');
   return (
     <div lang="si" className="grid gap-6 md:grid-cols-2 md:items-start">
-      <img src="/photos/smile.jpg" alt="මහීෂා අමරසිංහ" className="rise aspect-[4/5] w-full rounded-[36px] object-cover object-[center_30%] shadow-xl md:sticky md:top-4" />
+      <img src={settings.photo} alt="මහීෂා අමරසිංහ" className="rise aspect-[4/5] w-full rounded-[36px] object-cover object-[center_30%] shadow-xl md:sticky md:top-4" />
       <div className="rise space-y-4">
         <h1 className="text-4xl font-bold md:text-5xl">ආයුබෝවන්! 🙏<br />මම මහීෂා අමරසිංහ.</h1>
         <ul className="grid grid-cols-2 gap-2">
           {interests.map(([icon, label]) => <li key={label} className="rounded-3xl bg-zinc-100 p-4 dark:bg-zinc-900"><span className="block text-2xl">{icon}</span>{label}</li>)}
         </ul>
-        {bio.map((t) => <p key={t} className="text-lg">{t}</p>)}
+        {(settings.about ? settings.about.split(/\n\s*\n/) : bio).map((t) => <p key={t} className="text-lg">{t}</p>)}
+        <Social />
         <Link to="/events" className="inline-block rounded-full bg-black px-6 py-3 font-semibold text-white dark:bg-white dark:text-black">මගේ කතා බලන්න →</Link>
       </div>
-    </div>
-  );
-}
-
-export function Contact() {
-  useTitle('Contact');
-  const field = 'mb-3 w-full rounded-2xl bg-zinc-100 p-3 dark:bg-zinc-900';
-  return (
-    <div className="max-w-xl">
-      <h1 className={h1}>Say hello</h1>
-      <p className="my-4">Messages can’t be sent yet. This form starts working when the database is connected.</p>
-      <fieldset disabled>
-        <input aria-label="Name" placeholder="Name" className={field} />
-        <input aria-label="Email" type="email" placeholder="Email" className={field} />
-        <textarea aria-label="Message" placeholder="Message" rows={5} className={field} />
-      </fieldset>
     </div>
   );
 }
