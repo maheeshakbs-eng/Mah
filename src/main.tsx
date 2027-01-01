@@ -1,4 +1,28 @@
-{"name":"mahesha-blog","private":true,"type":"module",
-"scripts":{"dev":"vite","build":"tsc --noEmit && vite build","preview":"vite preview"},
-"dependencies":{"@supabase/supabase-js":"2.45.4","react":"18.3.1","react-dom":"18.3.1","react-router-dom":"6.28.0"},
-"devDependencies":{"@types/react":"18.3.12","@types/react-dom":"18.3.1","@vitejs/plugin-react":"4.3.4","autoprefixer":"10.4.20","postcss":"8.4.49","tailwindcss":"3.4.17","typescript":"5.6.3","vite":"5.4.11"}}
+import React from 'react';
+import ReactDOM from 'react-dom/client';
+import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import Layout from './Layout';
+import { Home, Events, Story, About, Contact, NotFound } from './pages';
+import Admin from './Admin';
+import { loadPosts } from './db';
+import './index.css';
+
+const render = () => ReactDOM.createRoot(document.getElementById('root')!).render(
+  <React.StrictMode>
+    <BrowserRouter>
+      <Routes>
+        <Route element={<Layout />}>
+          <Route index element={<Home />} />
+          <Route path="events" element={<Events />} />
+          <Route path="story/:slug" element={<Story />} />
+          <Route path="about" element={<About />} />
+          <Route path="admin" element={<Admin />} />
+          <Route path="contact" element={<Contact />} />
+          <Route path="*" element={<NotFound />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
+  </React.StrictMode>
+);
+
+loadPosts().catch(console.error).finally(render);
