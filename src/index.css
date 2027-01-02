@@ -8,3 +8,17 @@ body{@apply bg-white text-black font-sans antialiased dark:bg-black dark:text-wh
 .zoom{animation:zoom 2.4s ease-out both}
 html{scroll-behavior:smooth}
 @media (prefers-reduced-motion:reduce){.rise,.zoom{animation:none}html{scroll-behavior:auto}}
+
+/* Icon animations: menus on tap or hover, reactions when selected */
+@keyframes hop{40%{transform:translateY(-6px) scale(1.15)}70%{transform:translateY(1px)}}
+@keyframes wiggle{25%{transform:rotate(-14deg)}60%{transform:rotate(12deg)}}
+@keyframes pop{45%{transform:scale(1.6) rotate(-10deg)}}
+@keyframes beat{30%{transform:scale(1.35)}50%{transform:scale(1)}70%{transform:scale(1.25)}}
+nav.fixed svg{transform-origin:bottom center}
+nav.fixed [aria-current=page] svg{animation:hop .6s ease}
+nav.fixed a:hover svg,nav.fixed button:hover svg{animation:wiggle .6s ease}
+button[aria-pressed] svg{transition:transform .2s}
+button[aria-pressed]:active svg{transform:scale(.8)}
+button[aria-pressed=true] svg{animation:pop .5s ease}
+button[aria-label=love][aria-pressed=true] svg{animation:beat .8s ease;fill:currentColor}
+@media (prefers-reduced-motion:reduce){nav.fixed svg,button[aria-pressed] svg{animation:none!important;transition:none}}
