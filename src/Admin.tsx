@@ -1,3 +1,4 @@
+import { ChartColumn, FileText, FolderOpen, Inbox, MessageCircle, UserRound } from 'lucide-react';
 import { FormEvent, ReactNode, useEffect, useState } from 'react';
 import { supabase } from './db';
 import Analytics from './Analytics';
@@ -15,7 +16,7 @@ const btn = 'rounded-full bg-black px-5 py-2.5 font-semibold text-white disabled
 const ghost = 'rounded-full border border-current px-4 py-2 disabled:opacity-50';
 const danger = 'rounded-full bg-red-600 px-4 py-2 font-semibold text-white disabled:opacity-50';
 const linkFields = [['youtube_url', 'YouTube'], ['facebook_url', 'Facebook'], ['instagram_url', 'Instagram'], ['tiktok_url', 'TikTok']] as const;
-const tabs = [['overview', '📊', 'Overview'], ['posts', '📝', 'Posts'], ['categories', '🗂️', 'Categories'], ['comments', '💬', 'Comments'], ['messages', '✉️', 'Inbox'], ['profile', '👤', 'Profile']] as const;
+const tabs = [['overview', ChartColumn, 'Overview'], ['posts', FileText, 'Posts'], ['categories', FolderOpen, 'Categories'], ['comments', MessageCircle, 'Comments'], ['messages', Inbox, 'Inbox'], ['profile', UserRound, 'Profile']] as const;
 type Tab = (typeof tabs)[number][0];
 const types = ['image/jpeg', 'image/png', 'image/webp'];
 const valid = (f: File) => types.includes(f.type) && f.size <= 5 * 1024 * 1024;
@@ -239,7 +240,7 @@ export default function Admin() {
             <article key={p.id} className={`${card} space-y-3`}>
               <div className="flex gap-3">
                 {p.cover_url && <img src={p.cover_url} alt="" className="h-20 w-20 rounded-2xl object-cover" />}
-                <div><h2 className="font-semibold">{p.title}</h2><span className="text-sm">{p.published ? '🟢 Published' : '⚪ Draft'}</span></div>
+                <div><h2 className="font-semibold">{p.title}</h2><span className="text-sm">{p.published ? 'Published' : 'Draft'}</span></div>
               </div>
               <div className="flex flex-wrap gap-2">
                 <button className={ghost} onClick={() => open(p)}>Edit</button>
@@ -254,9 +255,9 @@ export default function Admin() {
         </>
       )}
       <nav aria-label="Admin menu" className="fixed inset-x-3 bottom-3 z-40 mx-auto grid max-w-md grid-cols-3 gap-1 rounded-3xl bg-zinc-100 p-1.5 shadow-xl dark:bg-zinc-900">
-        {tabs.map(([k, icon, label]) => (
+        {tabs.map(([k, Icon, label]) => (
           <button key={k} aria-current={tab === k ? 'page' : undefined} onClick={() => { setTab(k); open(null); window.scrollTo(0, 0); }} className="rounded-2xl py-2 text-xs font-semibold aria-[current=page]:bg-black aria-[current=page]:text-white dark:aria-[current=page]:bg-white dark:aria-[current=page]:text-black">
-            <span className="block text-xl">{icon}</span>{label}
+            <Icon aria-hidden="true" className="mx-auto h-5 w-5" />{label}
           </button>
         ))}
       </nav>
