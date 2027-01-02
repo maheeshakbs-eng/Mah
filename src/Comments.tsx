@@ -53,9 +53,12 @@ export default function Comments() {
       {shown.length === 0 && <p>No {filter} comments.</p>}
       {shown.map((c) => (
         <div key={c.id} className="rounded-3xl bg-zinc-100 p-4 dark:bg-zinc-900">
-          <p className="text-sm">{c.display_name} on “{c.posts?.title}”</p>
+          <div className="flex items-center gap-3">
+            <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-purple-600 font-bold text-white">{[...c.display_name][0]?.toUpperCase()}</span>
+            <div><p className="font-bold">{c.display_name}</p><p className="text-xs text-zinc-500">{c.posts?.title}</p></div>
+          </div>
           <p className="my-2 break-words">{c.body}</p>
-          {c.reply && <p className="mb-2 text-sm">↳ {c.reply}</p>}
+          {c.reply && <p className="mb-3 ml-6 rounded-2xl border-l-4 border-pink-500 bg-white p-3 text-sm dark:bg-black"><b className="block text-pink-600">Your reply</b>{c.reply}</p>}
           <div className="flex gap-4 font-semibold">
             {c.status !== 'approved' && <button className="text-green-600" onClick={() => act(c.id, 'approved')}>Approve</button>}
             {c.status !== 'rejected' && <button onClick={() => act(c.id, 'rejected')}>{c.status === 'approved' ? 'Hide' : 'Reject'}</button>}
