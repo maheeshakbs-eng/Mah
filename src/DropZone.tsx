@@ -1,3 +1,4 @@
+import { ImagePlus } from 'lucide-react';
 import { useState } from 'react';
 
 export default function DropZone({ label, files, multiple, onFiles }: { label: string; files: File[]; multiple?: boolean; onFiles: (f: File[]) => void }) {
@@ -11,7 +12,7 @@ export default function DropZone({ label, files, multiple, onFiles }: { label: s
       <label onDragOver={(e) => { e.preventDefault(); setOver(true); }} onDragLeave={() => setOver(false)}
         onDrop={(e) => { e.preventDefault(); setOver(false); add(e.dataTransfer.files); }}
         className={`block cursor-pointer rounded-3xl border-2 border-dashed p-6 text-center focus-within:outline ${over ? 'border-blue-600 bg-blue-600/10' : 'border-zinc-400'}`}>
-        <span className="block text-3xl">📷</span>
+        <ImagePlus aria-hidden="true" className="mx-auto mb-1 h-8 w-8" />
         <span className="block font-semibold">{label}</span>
         <span className="text-sm">Drag photos here, or tap to choose</span>
         <input type="file" multiple={multiple} accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => { add(e.target.files); e.target.value = ''; }} />
