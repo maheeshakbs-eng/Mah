@@ -1,8 +1,9 @@
+import { Eye, Heart, Laugh, MessageCircle, PartyPopper, PenLine, Sparkles, ThumbsUp } from 'lucide-react';
 import { FormEvent, useEffect, useState } from 'react';
 import { supabase } from './db';
 import { settings } from './site';
 
-const kinds = [['like', '👍'], ['love', '❤️'], ['haha', '😂'], ['wow', '😮'], ['celebrate', '👏']];
+const kinds = [['like', ThumbsUp], ['love', Heart], ['haha', Laugh], ['wow', Sparkles], ['celebrate', PartyPopper]] as const;
 const tones = ['bg-pink-600', 'bg-purple-600', 'bg-blue-600', 'bg-emerald-700', 'bg-orange-700'];
 // The same name always gets the same colour.
 const tone = (name: string) => tones[[...name].reduce((n, ch) => n + ch.codePointAt(0)!, 0) % tones.length];
@@ -58,14 +59,14 @@ export default function Engage({ slug }: { slug: string }) {
 
   return (
     <section className="mt-8 space-y-4">
-      <p>👁 {stats?.views ?? '–'} views</p>
+      <p><Eye aria-hidden="true" className="inline h-4 w-4" /> {stats?.views ?? '–'} views</p>
       <div className="flex flex-wrap gap-2">
-        {kinds.map(([k, icon]) => (
-          <button key={k} disabled={busy} aria-label={k} aria-pressed={!!stats?.mine.includes(k)} onClick={() => react(k)} className="rounded-full bg-zinc-100 px-4 py-2 aria-pressed:bg-black aria-pressed:text-white dark:bg-zinc-900 dark:aria-pressed:bg-white dark:aria-pressed:text-black">{icon} {stats?.reactions[k] ?? 0}</button>
+        {kinds.map(([k, Icon]) => (
+          <button key={k} disabled={busy} aria-label={k} aria-pressed={!!stats?.mine.includes(k)} onClick={() => react(k)} className="rounded-full bg-zinc-100 px-4 py-2 aria-pressed:bg-black aria-pressed:text-white dark:bg-zinc-900 dark:aria-pressed:bg-white dark:aria-pressed:text-black"><Icon aria-hidden="true" className="mr-1 inline h-5 w-5" /> {stats?.reactions[k] ?? 0}</button>
         ))}
       </div>
-      <h2 className="pt-4 font-display text-2xl font-extrabold">💬 Comments <span className="rounded-full bg-pink-600 px-3 py-0.5 text-base text-white">{stats?.comments.length ?? 0}</span></h2>
-      {stats?.comments.length === 0 && <p lang="si" className="rounded-3xl border-2 border-dashed border-zinc-300 p-5 text-center dark:border-zinc-700">පළවෙනි comment එක ඔබෙන් 💗</p>}
+      <h2 className="pt-4 font-display text-2xl font-extrabold"><MessageCircle aria-hidden="true" className="mr-1 inline h-6 w-6" />Comments <span className="rounded-full bg-pink-600 px-3 py-0.5 text-base text-white">{stats?.comments.length ?? 0}</span></h2>
+      {stats?.comments.length === 0 && <p lang="si" className="rounded-3xl border-2 border-dashed border-zinc-300 p-5 text-center dark:border-zinc-700">පළවෙනි comment එක ඔබෙන්</p>}
       <ul className="space-y-5">
         {stats?.comments.map((c: any) => (
           <li key={c.id}>
@@ -92,7 +93,7 @@ export default function Engage({ slug }: { slug: string }) {
         ))}
       </ul>
       <form onSubmit={comment} className="space-y-3 rounded-[28px] border border-zinc-200 p-4 shadow-lg dark:border-zinc-800">
-        <p className="font-bold">✍️ Leave a comment</p>
+        <p className="font-bold"><PenLine aria-hidden="true" className="inline h-4 w-4" /> Leave a comment</p>
         <input name="name" required maxLength={40} defaultValue={savedName()} placeholder="Your name" aria-label="Your name" className={field} />
         <textarea name="body" required maxLength={1000} rows={3} placeholder="Write a comment" aria-label="Comment" className={field} />
         <input name="website" tabIndex={-1} autoComplete="off" aria-hidden="true" className="hidden" />
