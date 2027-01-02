@@ -1,7 +1,9 @@
+import { ArrowUpRight, Copy, PenLine } from 'lucide-react';
 import { ChartColumn, FileText, FolderOpen, Inbox, MessageCircle, UserRound } from 'lucide-react';
 import { FormEvent, ReactNode, useEffect, useState } from 'react';
 import { supabase } from './db';
 import Analytics from './Analytics';
+import TopPosts from './TopPosts';
 import Categories from './Categories';
 import Messages from './Messages';
 import Settings from './Settings';
@@ -46,6 +48,8 @@ export default function Admin() {
   const [more, setMore] = useState<File[]>([]);
   const [ask, setAsk] = useState<Ask | null>(null);
   const [search, setSearch] = useState('');
+  const [status, setStatus] = useState('All');
+  const [sort, setSort] = useState('new');
   const [tab, setTab] = useState<Tab>('overview');
 
   async function load() {
@@ -152,6 +156,14 @@ export default function Admin() {
     },
   });
 
+  // A copy starts as a draft and does not share photos, so deleting one never breaks the other.
+  const duplicate = (p: any) => run(async () => {
+    const { id, created_at, updated_at, post_images, cover_url, slug, published_at, ...rest } = p;
+    const { error } = await supabase!.from('posts').insert({ ...rest, title: `${p.title} (copy)`.slice(0, 150), slug: `copy-${crypto.randomUUID().slice(0, 8)}`, published: false });
+    if (error) throw error;
+    setMsg('Copied to drafts ✓ Add its photos before publishing.');
+  });
+
   const toggle = (p: any) => run(async () => {
     const { error } = await supabase!.from('posts').update({ published: !p.published, published_at: p.published_at ?? new Date().toISOString() }).eq('id', p.id);
     if (error) throw error;
@@ -168,7 +180,9 @@ export default function Admin() {
     </form>
   );
 
-  const shown = list.filter((p) => p.title.toLowerCase().includes(search.toLowerCase()));
+  const shown = list
+    .filter((p) => p.title.toLowerCase().includes(search.toLowerCase()) && (status === 'All' || p.published === (status === 'Published')))
+    .sort((a, b) => sort === 'title' ? a.title.localeCompare(b.title) : (sort === 'new' ? -1 : 1) * a.created_at.localeCompare(b.created_at));
   const live = list.filter((p) => p.published).length;
 
   return (
@@ -220,10 +234,21 @@ export default function Admin() {
         <>
           {tab === 'overview' && (
             <>
-          <div className="grid grid-cols-3 gap-2 text-center">
-            {[['Posts', list.length], ['Published', live], ['Drafts', list.length - live]].map(([k, v]) => <div key={k} className={card}><b className="block text-2xl">{v}</b>{k}</div>)}
-          </div>
-              <button className={`${btn} w-full`} onClick={() => { setTab('posts'); open({}); }}>+ New post</button>
+          <TopPosts />
+          <header className="rise overflow-hidden rounded-[32px] bg-gradient-to-br from-pink-600 via-purple-700 to-indigo-900 p-6 text-white shadow-xl">
+                <p className="text-sm">{new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' })}</p>
+                <h2 className="mt-1 font-display text-3xl font-extrabold">{['Good morning', 'Good afternoon', 'Good evening'][new Date().getHours() < 12 ? 0 : new Date().getHours() < 17 ? 1 : 2]}, Maheesha</h2>
+                <button className="mt-4 flex items-center gap-2 rounded-full bg-white px-5 py-2.5 font-semibold text-black" onClick={() => { setTab('posts'); open({}); }}><PenLine aria-hidden="true" className="h-4 w-4" />Write a new story</button>
+              </header>
+              <div className="grid grid-cols-3 gap-2 text-center text-white">
+                {([['Posts', list.length, 'bg-blue-700'], ['Published', live, 'bg-emerald-700'], ['Drafts', list.length - live, 'bg-orange-700']] as const).map(([k, v, tone]) => <button key={k} onClick={() => { setStatus(k === 'Posts' ? 'All' : k); setTab('posts'); }} className={`rise rounded-3xl p-4 ${tone}`}><b className="block text-3xl">{v}</b>{k}</button>)}
+              </div>
+              <div className="grid grid-cols-2 gap-2">
+                {tabs.slice(2).map(([k, Icon, label]) => (
+                  <button key={k} onClick={() => setTab(k)} className={`${card} flex items-center gap-3 font-semibold transition hover:-translate-y-1`}><Icon aria-hidden="true" className="h-6 w-6 text-pink-600" />{label}</button>
+                ))}
+                <a href="/" className={`${card} col-span-2 flex items-center justify-center gap-2 font-semibold`}>Open website<ArrowUpRight aria-hidden="true" className="h-4 w-4" /></a>
+              </div>
               <Analytics />
             </>
           )}
@@ -234,6 +259,12 @@ export default function Admin() {
           {tab === 'posts' && (
             <>
           <button className={`${btn} w-full`} onClick={() => open({})}>+ New post</button>
+          <div className="flex flex-wrap items-center gap-2">
+            {['All', 'Published', 'Drafts'].map((x) => <button key={x} aria-pressed={status === x} onClick={() => setStatus(x)} className="rounded-full bg-zinc-100 px-4 py-2 text-sm font-semibold aria-pressed:bg-pink-600 aria-pressed:text-white dark:bg-zinc-900">{x}</button>)}
+            <select aria-label="Sort posts" value={sort} onChange={(e) => setSort(e.target.value)} className="ml-auto rounded-full bg-zinc-100 px-3 py-2 text-sm dark:bg-zinc-900">
+              <option value="new">Newest</option><option value="old">Oldest</option><option value="title">Title</option>
+            </select>
+          </div>
           <input aria-label="Search posts" placeholder="Search posts" value={search} onChange={(e) => setSearch(e.target.value)} className={field} />
           {shown.length === 0 && <p>No posts found.</p>}
           {shown.map((p) => (
@@ -246,6 +277,7 @@ export default function Admin() {
                 <button className={ghost} onClick={() => open(p)}>Edit</button>
                 <button className={ghost} disabled={busy} onClick={() => toggle(p)}>{p.published ? 'Unpublish' : 'Publish'}</button>
                 {p.published && <a className={ghost} href={`/story/${p.slug}`}>View</a>}
+                <button className={ghost} disabled={busy} onClick={() => duplicate(p)}><Copy aria-hidden="true" className="mr-1 inline h-4 w-4" />Duplicate</button>
                 <button className={danger} onClick={() => removePost(p)}>Delete</button>
               </div>
             </article>
