@@ -93,13 +93,24 @@ export function Story() {
   if (!post) return <NotFound />;
   // Same category first, then the newest of the rest.
   const related = [...posts.filter((x) => x.slug !== post.slug)].sort((a, b) => Number(b.category === post.category) - Number(a.category === post.category)).slice(0, 3);
-  const extra = post as Post & { html?: string; youtube?: string; images?: string[]; links?: string[][] };
+  const extra = post as Post & { summary?: string; html?: string; youtube?: string; images?: string[]; links?: string[][] };
   return (
     <article className="mx-auto max-w-2xl">
-      <div style={{ background: post.art }} className="min-h-[320px] rounded-3xl" />
-      <h1 className="mt-6 font-display text-4xl font-extrabold">{post.title}</h1>
-      <p className="my-3">{post.place}, {post.date}</p>
-      <div className={richClass} dangerouslySetInnerHTML={{ __html: toHtml(extra.html ?? post.text) }} />
+      <header className="rise relative flex min-h-[420px] flex-col justify-end overflow-hidden rounded-[36px] p-6 text-white shadow-xl">
+        <span className="absolute inset-0" style={{ background: post.art }} />
+        <span className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent" />
+        <span className="relative self-start rounded-full bg-pink-600 px-4 py-1 text-sm font-semibold">{post.category}</span>
+        <h1 className="relative mt-3 break-words font-display text-4xl font-extrabold md:text-5xl">{post.title}</h1>
+      </header>
+      <div className="my-4 flex flex-wrap gap-2 text-sm font-semibold">
+        {post.date && <span className="rounded-full bg-zinc-100 px-4 py-2 dark:bg-zinc-900">📅 {post.date}</span>}
+        {post.place && <span className="rounded-full bg-zinc-100 px-4 py-2 dark:bg-zinc-900">📍 {post.place}</span>}
+        <span className="rounded-full bg-zinc-100 px-4 py-2 dark:bg-zinc-900">⏱ {Math.max(1, Math.round(post.text.split(/\s+/).length / 200))} min read</span>
+      </div>
+      {extra.summary && <p className="my-5 rounded-3xl border-l-4 border-pink-500 bg-pink-500/10 p-5 text-xl font-semibold">{extra.summary}</p>}
+      <div className="rounded-[32px] border border-zinc-200 p-5 leading-loose shadow-sm first-letter:text-pink-600 dark:border-zinc-800 md:p-8">
+        <div className={`${richClass} [&>*]:mb-3`} dangerouslySetInnerHTML={{ __html: toHtml(extra.html ?? post.text) }} />
+      </div>
       {youtubeId(extra.youtube ?? '') && <iframe title="YouTube video" allowFullScreen className="mt-5 aspect-video w-full rounded-3xl" src={`https://www.youtube-nocookie.com/embed/${youtubeId(extra.youtube!)}`} />}
       {extra.images?.map((src) => <img key={src} src={src} alt={post.title} loading="lazy" className="mt-3 w-full rounded-3xl" />)}
       <p className="mt-5 flex flex-wrap gap-4">{extra.links?.filter(([, u]) => u && safeUrl(u)).map(([name, u]) => <a key={name + u} href={u} target="_blank" rel="noopener noreferrer" className="underline">{name} ↗</a>)}</p>
