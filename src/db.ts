@@ -14,11 +14,11 @@ export async function loadPosts() {
   const cats = await supabase.from('categories').select('name').order('name');
   if (cats.data) categories.splice(0, categories.length, 'All', ...cats.data.map((c) => c.name), 'Gallery');
   const { data, error } = await supabase.from('posts')
-    .select('slug,title,content,location,cover_url,published_at,youtube_url,facebook_url,instagram_url,tiktok_url,other_links,post_images(url),categories(name)')
+    .select('slug,title,summary,content,location,cover_url,published_at,youtube_url,facebook_url,instagram_url,tiktok_url,other_links,post_images(url),categories(name)')
     .eq('published', true).order('published_at', { ascending: false });
   if (error) { console.error(error.message); return; }
   posts.splice(0, posts.length, ...data.map((p: any) => ({
-    slug: p.slug, title: p.title, text: toText(p.content), html: p.content, place: p.location ?? '',
+    slug: p.slug, title: p.title, text: toText(p.content), html: p.content, summary: p.summary ?? '', place: p.location ?? '',
     youtube: p.youtube_url ?? '', images: p.post_images.map((i: any) => i.url),
     links: [['YouTube', p.youtube_url], ['Facebook', p.facebook_url], ['Instagram', p.instagram_url], ['TikTok', p.tiktok_url], ...p.other_links.map((u: string) => ['Link', u])],
     category: p.categories?.name ?? 'Other',
