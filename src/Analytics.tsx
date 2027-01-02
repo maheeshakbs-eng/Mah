@@ -1,3 +1,4 @@
+import { Eye, Heart } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { supabase } from './db';
 
@@ -29,7 +30,7 @@ export default function Analytics() {
       </div>
       <div className={card}>
         <p className="font-semibold">Top posts</p>
-        {data.top.map((p: any, i: number) => <p key={i} className="flex justify-between gap-3"><span>{p.title}</span><span className="whitespace-nowrap">👁 {p.views} · ❤️ {p.reactions}</span></p>)}
+        {data.top.map((p: any, i: number) => <p key={i} className="flex justify-between gap-3"><span>{p.title}</span><span className="whitespace-nowrap"><Eye aria-hidden="true" className="inline h-4 w-4" /> {p.views} · <Heart aria-hidden="true" className="inline h-4 w-4" /> {p.reactions}</span></p>)}
       </div>
     </section>
   );
