@@ -1,4 +1,3 @@
-import { Eye, Heart } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { supabase } from './db';
 
@@ -27,10 +26,6 @@ export default function Analytics() {
         <div className="flex h-28 items-end gap-1">
           {data.daily.map((d: any) => <div key={d.day} role="img" aria-label={`${d.day}: ${d.n} views`} title={`${d.day}: ${d.n}`} className="flex-1 rounded-t bg-black dark:bg-white" style={{ height: `${Math.max(2, (d.n / max) * 100)}%` }} />)}
         </div>
-      </div>
-      <div className={card}>
-        <p className="font-semibold">Top posts</p>
-        {data.top.map((p: any, i: number) => <p key={i} className="flex justify-between gap-3"><span>{p.title}</span><span className="whitespace-nowrap"><Eye aria-hidden="true" className="inline h-4 w-4" /> {p.views} · <Heart aria-hidden="true" className="inline h-4 w-4" /> {p.reactions}</span></p>)}
       </div>
     </section>
   );
