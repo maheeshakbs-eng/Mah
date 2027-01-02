@@ -37,6 +37,9 @@ export default function Categories({ cats, onChange }: { cats: Cat[]; onChange: 
     await done((await supabase!.from('categories').delete().eq('id', c.id)).error);
   }
 
+  const icons: Record<string, string> = { Campus: '🎓', Birthdays: '🎂', Travel: '✈️', Memories: '📸' };
+  const tones = ['from-pink-600 to-rose-800', 'from-purple-600 to-indigo-800', 'from-blue-600 to-cyan-800', 'from-emerald-600 to-teal-800'];
+
   return (
     <section className="space-y-3">
       <h2 className="font-display text-2xl font-extrabold">Categories</h2>
@@ -45,12 +48,18 @@ export default function Categories({ cats, onChange }: { cats: Cat[]; onChange: 
         <button className="rounded-full bg-black px-5 font-semibold text-white dark:bg-white dark:text-black">Add</button>
       </form>
       {msg && <p role="status">{msg}</p>}
-      {cats.map((c) => (
-        <div key={c.id} className="flex justify-between gap-3 rounded-2xl bg-zinc-100 p-3 dark:bg-zinc-900">
-          <span>{c.name}</span>
-          <span className="flex gap-3"><button onClick={() => rename(c)}>Rename</button><button className="text-red-600" onClick={() => remove(c)}>Delete</button></span>
-        </div>
-      ))}
+      <div className="grid grid-cols-2 gap-3">
+        {cats.map((c, i) => (
+          <div key={c.id} className={`rounded-3xl bg-gradient-to-br ${tones[i % tones.length]} p-4 text-white shadow-lg`}>
+            <span className="text-3xl">{icons[c.name] ?? '🗂️'}</span>
+            <p className="my-2 break-words text-lg font-bold">{c.name}</p>
+            <div className="flex gap-2 text-sm font-semibold">
+              <button className="rounded-full bg-white/20 px-3 py-1" onClick={() => rename(c)}>Rename</button>
+              <button className="rounded-full bg-black/40 px-3 py-1" onClick={() => remove(c)}>Delete</button>
+            </div>
+          </div>
+        ))}
+      </div>
     </section>
   );
 }
