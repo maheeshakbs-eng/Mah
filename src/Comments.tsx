@@ -1,3 +1,4 @@
+import { Eye } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { supabase } from './db';
 
@@ -40,7 +41,7 @@ export default function Comments() {
 
   return (
     <section className="space-y-3">
-      <p className="font-semibold">👁 Total views: {views}</p>
+      <p className="font-semibold"><Eye aria-hidden="true" className="inline h-4 w-4" /> Total views: {views}</p>
       <h2 className="font-display text-2xl font-extrabold">Comments</h2>
       {msg && <p role="status">{msg}</p>}
       <div className="flex gap-2 overflow-x-auto">
