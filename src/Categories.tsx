@@ -1,3 +1,4 @@
+import { Cake, Camera, Folder, GraduationCap, Plane } from 'lucide-react';
 import { FormEvent, useState } from 'react';
 import { supabase } from './db';
 
@@ -37,7 +38,7 @@ export default function Categories({ cats, onChange }: { cats: Cat[]; onChange: 
     await done((await supabase!.from('categories').delete().eq('id', c.id)).error);
   }
 
-  const icons: Record<string, string> = { Campus: '🎓', Birthdays: '🎂', Travel: '✈️', Memories: '📸' };
+  const icons: Record<string, typeof Folder> = { Campus: GraduationCap, Birthdays: Cake, Travel: Plane, Memories: Camera };
   const tones = ['from-pink-600 to-rose-800', 'from-purple-600 to-indigo-800', 'from-blue-600 to-cyan-800', 'from-emerald-600 to-teal-800'];
 
   return (
@@ -51,7 +52,7 @@ export default function Categories({ cats, onChange }: { cats: Cat[]; onChange: 
       <div className="grid grid-cols-2 gap-3">
         {cats.map((c, i) => (
           <div key={c.id} className={`rounded-3xl bg-gradient-to-br ${tones[i % tones.length]} p-4 text-white shadow-lg`}>
-            <span className="text-3xl">{icons[c.name] ?? '🗂️'}</span>
+            {(() => { const Icon = icons[c.name] ?? Folder; return <Icon aria-hidden="true" className="h-8 w-8" />; })()}
             <p className="my-2 break-words text-lg font-bold">{c.name}</p>
             <div className="flex gap-2 text-sm font-semibold">
               <button className="rounded-full bg-white/20 px-3 py-1" onClick={() => rename(c)}>Rename</button>
