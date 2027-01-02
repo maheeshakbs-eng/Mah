@@ -39,7 +39,10 @@ export function Home() {
       <section className="rise relative flex min-h-[82vh] items-end overflow-hidden rounded-[36px] p-6 text-white md:p-12">
         <Slider />
         <div className="relative">
-          <h1 className={h1}>Maheesha<br />Amarasinghe</h1>
+          <div className="mb-4 h-32 w-32 rounded-full bg-gradient-to-tr from-pink-500 via-purple-500 to-orange-400 p-1 shadow-2xl md:h-44 md:w-44">
+            <img src={settings.photo} alt="Maheesha Amarasinghe" className="h-full w-full rounded-full border-4 border-white object-cover object-[center_30%]" />
+          </div>
+          <h1 className="font-display text-5xl font-extrabold uppercase leading-none tracking-tight [-webkit-text-stroke:1px_white] [text-shadow:0_4px_20px_#000c] sm:text-6xl md:text-8xl">Maheesha<br />Amarasinghe</h1>
           <p lang="si" className="mt-3 max-w-md text-lg">🎶 ගී හඬක්, කැම්පස් මතක සහ හිතට දැනෙන මොහොතවල්. මගේ කතාවේ පිටු පෙරළන්න ඔබටත් ආරාධනා!</p>
           <div className="mt-5 flex gap-3">
             <a href="#latest" className="rounded-full bg-white px-5 py-3 font-semibold text-black">Latest stories</a>
